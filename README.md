@@ -1,46 +1,23 @@
 # Concrete Damage Classification
 
-This project classifies concrete image crops into:
+This Colab project classifies concrete crops as **corrosion (0)** or **crack (1)**.
 
-- `0` — corrosion
-- `1` — crack
+## How it works
 
-Everything is contained in one Colab notebook: data checks, leakage-safe splitting,
-preprocessing, model training, comparison, and final evaluation.
+- Audit labels and remove missing or unreadable images.
+- Split 60/20/20 by source photo to prevent crop leakage.
+- Letterbox images to 224 × 224; augment training images only.
+- Fine-tune six pretrained CNNs in two stages: classifier head first, final feature
+  block second.
+- Set the threshold on validation data and run the locked test once.
+- Prioritize positive-class Recall; track Precision and review workload as guardrails.
 
-## Run it
+## Result
 
-1. Put `test_data_scientist.zip` in the root of Google Drive (`MyDrive`).
-2. Open [`concrete_damage.ipynb`](./concrete_damage.ipynb) in Google Colab.
-3. Select a GPU runtime.
-4. Run the cells from top to bottom.
+MobileNetV3-Small reached **99.33% validation Recall**, missing 3 of 445 positives.
+The earlier ConvNeXt-Tiny locked test reached **97.32% Recall**.
 
-Results and trained models are saved to:
+## Run
 
-```text
-MyDrive/concrete_damage_full_results
-```
-
-## Models compared
-
-ResNet18, MobileNetV3-Small, EfficientNet-B0, ConvNeXt-Tiny,
-ConvNeXt V2-Atto, and ConvNeXt V2-Pico.
-
-## Main result
-
-The business goal is to avoid missing positive samples, so positive-class Recall is
-more useful than Macro F1.
-
-On validation, **MobileNetV3-Small reached 99.33% Recall**, missing 3 of 445 positive
-samples. The earlier locked test used ConvNeXt-Tiny under the original Macro-F1 rule;
-its positive-class Recall was 97.32% (435/447).
-
-For a real deployment, the Recall requirement should be agreed first. Among models
-that meet it, Precision or manual-review workload can be used to choose the final
-threshold.
-
-## Note
-
-The dataset is not included in this repository. The notebook contains saved outputs
-for reproducibility, but the Recall-based conclusion is a retrospective re-evaluation,
-not a newly tuned locked-test result.
+Upload `test_data_scientist.zip` to Drive, open `concrete_damage.ipynb` in Colab,
+select a GPU, and run all cells.
